@@ -1,0 +1,118 @@
+name: npm publish
+
+# Publishes the version already committed in package.json. Bump the version in a PR first,
+# then either push a matching tag (v19.0.1) or run this workflow manually from main.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Pack and run npm publish --dry-run without publishing"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: npm-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing (OIDC) + provenance
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry-run) && 'npm-publish-dry-run' || 'npm-publish' }}
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Update npm (required for OIDC trusted publishing)
+        run: |
+          npm install -g npm@^11.5.1
+          npm --version
+
+      - name: Resolve version and dist-tag
+        id: ctx
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+
+          if [[ "${GITHUB_REF}" == refs/tags/* && "${GITHUB_REF_NAME}" != "v${version}" ]]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version} (expected v${version})."
+            exit 1
+          fi
+
+          if [[ -n "$(npm view "${name}@${version}" version 2>/dev/null || true)" ]]; then
+            echo "::error::${name}@${version} is already on npm. Bump the version in package.json first."
+            exit 1
+          fi
+
+          if [[ "$version" == *-* ]]; then
+            # 19.1.0-rc.0 -> rc; purely numeric prerelease labels fall back to next.
+            prerelease="${version#*-}"
+            dist_tag="${prerelease%%.*}"
+            if [[ "$dist_tag" =~ ^[0-9]+$ ]]; then
+              dist_tag="next"
+            fi
+          else
+            dist_tag="latest"
+          fi
+
+          {
+            echo "name=${name}"
+            echo "version=${version}"
+            echo "dist_tag=${dist_tag}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Show package contents
+        run: npm pack --dry-run
+
+      # Trusted publishing authenticates via OIDC; a leftover token in the setup-node .npmrc would take precedence.
+      - name: npm publish (OIDC)
+        shell: bash
+        env:
+          DIST_TAG: ${{ steps.ctx.outputs.dist_tag }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+          NODE_AUTH_TOKEN: ""
+        run: |
+          set -euo pipefail
+          unset NODE_AUTH_TOKEN
+          rm -f ~/.npmrc || true
+          if [[ -n "${NPM_CONFIG_USERCONFIG:-}" ]]; then
+            rm -f "$NPM_CONFIG_USERCONFIG" || true
+          fi
+
+          args=(--provenance --access public --tag "$DIST_TAG")
+          if [[ "$DRY_RUN" == "true" ]]; then
+            args+=(--dry-run)
+          fi
+
+          npm publish "${args[@]}"
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "- package: ${{ steps.ctx.outputs.name }}@${{ steps.ctx.outputs.version }}"
+          echo "- dist-tag: ${{ steps.ctx.outputs.dist_tag }}"
+          echo "- dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}"

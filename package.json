@@ -1,10 +1,14 @@
 {
   "name": "@nativescript-community/react",
-  "version": "19.0.0",
+  "version": "19.0.1",
   "description": "React for NativeScript",
   "type": "module",
   "main": "src/index.js",
   "types": "index.d.ts",
+  "files": [
+    "src",
+    "index.d.ts"
+  ],
   "scripts": {},
   "keywords": [
     "React",
@@ -17,7 +21,10 @@
   ],
   "author": "NativeScript",
   "license": "MIT",
-  "repository": "nativescript-community/react",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nativescript-community/react.git"
+  },
   "bugs": "https://github.com/nativescript-community/react/issues",
   "homepage": "https://github.com/nativescript-community/react",
   "dependencies": {
