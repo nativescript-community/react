@@ -1,6 +1,6 @@
 {
   "name": "@nativescript-community/react",
-  "version": "19.0.0",
+  "version": "19.0.1",
   "description": "React for NativeScript",
   "type": "module",
   "main": "src/index.js",
