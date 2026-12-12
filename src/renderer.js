@@ -62,20 +62,11 @@ export function render(element, container) {
     onUncaughtError,
     onCaughtError,
     onRecoverableError,
-    null, // transitionCallbacks
+    null, // onDefaultTransitionIndicator
   );
 
   const el = typeof element === 'function' ? createElement(element) : element;
-  // Commit the initial mount SYNCHRONOUSLY. A ConcurrentRoot's async
-  // `updateContainer` schedules work via the scheduler, but NativeScript builds a
-  // Page's chrome (its <actionbar>) and content at navigation time — and the
-  // router does `frame.navigate({ create: () => renderPage(...) })`, displaying
-  // the page the moment renderPage returns. If the React commit is still pending
-  // then, the Page is shown before its actionBar/content slots are populated and
-  // the bar (and occasionally content) never appears — a race. `updateContainerSync`
-  // + `flushSyncWork` (react-reconciler 0.32's synchronous-render pair) commit the
-  // whole tree into the Page before render() returns, so it's fully built before
-  // the Frame displays it. (Subsequent setState updates still schedule normally.)
+  // Frame navigation needs the Page's action bar and content before render returns.
   reconciler.updateContainerSync(el, root, null, null);
   reconciler.flushSyncWork();
 
