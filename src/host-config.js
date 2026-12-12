@@ -1,19 +1,8 @@
-// react-reconciler@0.32 (React 19) host config targeting a dominative DOM.
-//
-// Mutation mode (supportsMutation:true) — same mode React DOM uses. dominative
-// nodes map 1:1 onto NativeScript views (via the masonkit element registrations
-// the app installs through `src/native/utils/dom.ts`), so React renders the web
-// markup as-is on device.
 import { createContext } from 'react';
 import { document } from 'dominative';
 import { applyInitialProps, updateProps } from './props.js';
 
-// Root tag + event-priority constants, inlined from `react-reconciler/constants`
-// for react-reconciler@0.32. These are stable, internal numeric values the
-// reconciler compares against directly, so inlining them (rather than importing
-// the `react-reconciler/constants` subpath, which has no package `exports` entry
-// and so fails strict-ESM / non-bundler resolution) is both correct and robust.
-//   ConcurrentRoot = 1, DefaultEventPriority = 32, NoEventPriority = 0
+// Strict ESM cannot resolve the extensionless `react-reconciler/constants` subpath.
 export const ConcurrentRoot = 1;
 const DefaultEventPriority = 32;
 const NoEventPriority = 0;
@@ -37,9 +26,6 @@ const scheduleMicrotask =
             }),
           );
 
-// ── Update-priority tracking (React 19) ──
-// 0.32 replaced `getCurrentEventPriority` with this trio. The reconciler stamps
-// the priority of the in-flight update here and reads it back to schedule lanes.
 let currentUpdatePriority = NoEventPriority;
 
 // Stable, non-null host context sentinel (see getRootHostContext).
@@ -184,14 +170,53 @@ export const hostConfig = {
   maySuspendCommit() {
     return false;
   },
+  maySuspendCommitOnUpdate() {
+    return false;
+  },
+  maySuspendCommitInSyncRender() {
+    return false;
+  },
   startSuspendingCommit() {},
   suspendInstance() {},
+  suspendOnActiveViewTransition() {},
   waitForCommitToBeReady() {
     return null;
   },
   preloadInstance() {
     // Returning true means "already loaded, do not suspend".
     return true;
+  },
+
+  measureInstance() {
+    return null;
+  },
+  wasInstanceInViewport() {
+    return false;
+  },
+  applyViewTransitionName() {},
+  restoreViewTransitionName() {},
+  createViewTransitionInstance(name) {
+    return { name };
+  },
+  // React delegates the commit to the host even when there is no native animation.
+  startViewTransition(
+    _state,
+    _container,
+    _types,
+    flushMutationEffects,
+    flushLayoutEffects,
+    _flushAfterMutationEffects,
+    flushSpawnedWork,
+    _flushPassiveEffects,
+    _onError,
+    _onBlocked,
+    onFinish,
+  ) {
+    flushMutationEffects();
+    flushLayoutEffects();
+    onFinish?.();
+    flushSpawnedWork();
+    return null;
   },
 
   // ── Misc no-ops the reconciler may reference ──

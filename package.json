@@ -9,7 +9,9 @@
     "src",
     "index.d.ts"
   ],
-  "scripts": {},
+  "scripts": {
+    "test": "node --test"
+  },
   "keywords": [
     "React",
     "ReactJS",
@@ -28,12 +30,12 @@
   "bugs": "https://github.com/nativescript-community/react/issues",
   "homepage": "https://github.com/nativescript-community/react",
   "dependencies": {
-    "react-reconciler": "^0.32.0"
+    "react-reconciler": "^0.34.0"
   },
   "peerDependencies": {
     "@nativescript/core": ">=8.6.2",
     "dominative": "^0.1.2",
-    "react": ">=19.0.0",
+    "react": "^19.3.0",
     "undom-ng": "^1.1.2"
   },
   "publishConfig": {
