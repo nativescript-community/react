@@ -5,10 +5,33 @@
   "type": "module",
   "main": "src/index.js",
   "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./vite": {
+      "types": "./vite.d.ts",
+      "import": "./src/vite.js",
+      "default": "./src/vite.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "src",
-    "index.d.ts"
+    "index.d.ts",
+    "vite.d.ts"
   ],
+  "nativescript": {
+    "vite": {
+      "flavor": "react",
+      "config": {
+        "import": "reactConfig",
+        "from": "@nativescript-community/react/vite"
+      }
+    }
+  },
   "scripts": {},
   "keywords": [
     "React",
@@ -32,9 +55,19 @@
   },
   "peerDependencies": {
     "@nativescript/core": ">=8.6.2",
+    "@nativescript/vite": ">=8.4.0-next.0",
     "dominative": "^0.1.2",
     "react": ">=19.0.0",
-    "undom-ng": "^1.1.2"
+    "undom-ng": "^1.1.2",
+    "vite": ">=8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@nativescript/vite": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
   },
   "publishConfig": {
     "access": "public"

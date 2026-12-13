@@ -48,6 +48,19 @@ const dispose = render(<App />, document.body);
 
 ---
 
+## Vite
+
+Use the built-in `@nativescript-community/react/vite` preset in `vite.config.mts`:
+
+```ts
+import { defineConfig } from 'vite';
+import { reactConfig } from '@nativescript-community/react/vite';
+
+export default defineConfig(({ mode }) => reactConfig({ mode }));
+```
+
+---
+
 ## Caveats
 
 ### Event handling
