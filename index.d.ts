@@ -27,3 +27,5 @@ export function startReactApp(options: StartReactAppOptions): void;
 
 /** The underlying react-reconciler instance (advanced use). */
 export const reconciler: any;
+
+export type { NativeScriptEventData, NativeScriptIntrinsicElements, NativeScriptProps, NativeScriptStyle } from './jsx';

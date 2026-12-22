@@ -1,13 +1,18 @@
 {
   "name": "@nativescript-community/react",
-  "version": "19.0.1",
+  "version": "19.1.0",
   "description": "React for NativeScript",
   "type": "module",
   "main": "src/index.js",
   "types": "index.d.ts",
   "files": [
     "src",
-    "index.d.ts"
+    "index.d.ts",
+    "jsx.d.ts",
+    "jsx-runtime.js",
+    "jsx-runtime.d.ts",
+    "jsx-dev-runtime.js",
+    "jsx-dev-runtime.d.ts"
   ],
   "scripts": {},
   "keywords": [
