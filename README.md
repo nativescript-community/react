@@ -10,12 +10,12 @@ native-element renderer.
 ## Installation
 
 ```shell
-npm install @nativescript-community/react dominative undom-ng react react-reconciler
+npm install @nativescript-community/react dominative undom-ng react@^19.3.0
 ```
 
-**Note:** `dominative`, `undom-ng`, and `react` are peer dependencies. Install them yourself so they can be upgraded directly from upstream.
+The renderer requires `react@^19.3.0` and installs `react-reconciler@^0.34.0` automatically. Your app supplies `@nativescript/core`, `dominative`, `undom-ng`, and `react`.
 
-Requires **React 19+** and **react-reconciler 0.32+**.
+If `@nativescript/vite` declares `react-reconciler@^0.32.0` as an optional peer, npm can report `ERESOLVE`. In that case, add `react-reconciler@^0.32.0` to the install command for Vite. The renderer still uses its own 0.34.x dependency.
 
 ---
 
@@ -78,9 +78,17 @@ declare module '@nativescript-community/react/jsx' {
 
 ## Caveats
 
+### Transitions
+
+`startTransition` schedules state updates. `<ViewTransition>` renders its children without native animations.
+
 ### Event handling
 
 NativeScript events are case-sensitive and do not bubble (no delegation). React event props bind directly to the matching native event: `onClick`/`onTap` → `tap`, `onLongPress` → `longPress`, and any other `on<Event>` → the lowercased event name (`onLoaded` → `loaded`).
+
+## Tests
+
+Run `npm install` and `npm test` with Node.js 24 or later. The tests use the real reconciler and a stand-in for DOMiNATIVE.
 
 ## License
 
