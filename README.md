@@ -48,6 +48,34 @@ const dispose = render(<App />, document.body);
 
 ---
 
+## TypeScript
+
+Point the JSX transform at this package so NativeScript views are the intrinsic elements, typed from `@nativescript/core`:
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "@nativescript-community/react"
+  }
+}
+```
+
+`@nativescript-community/react/jsx-runtime` re-exports React's own runtime, so this works with any bundler. To type elements registered by plugins, augment `NativeScriptIntrinsicElements`:
+
+```ts
+import type { NativeScriptProps } from '@nativescript-community/react';
+import type { MyView } from 'my-plugin';
+
+declare module '@nativescript-community/react/jsx' {
+  interface NativeScriptIntrinsicElements {
+    myview: NativeScriptProps<typeof MyView>;
+  }
+}
+```
+
+---
+
 ## Caveats
 
 ### Event handling
