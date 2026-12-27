@@ -1,0 +1,51 @@
+{
+  "name": "@nativescript-community/react",
+  "version": "19.1.0",
+  "description": "React for NativeScript",
+  "type": "module",
+  "main": "src/index.js",
+  "types": "index.d.ts",
+  "files": [
+    "src",
+    "index.d.ts",
+    "jsx.d.ts",
+    "jsx-runtime.js",
+    "jsx-runtime.d.ts",
+    "jsx-dev-runtime.js",
+    "jsx-dev-runtime.d.ts"
+  ],
+  "scripts": {},
+  "keywords": [
+    "React",
+    "ReactJS",
+    "NativeScript",
+    "native",
+    "iOS",
+    "Android",
+    "visionOS"
+  ],
+  "author": "NativeScript",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nativescript-community/react.git",
+    "directory": "packages/react"
+  },
+  "bugs": "https://github.com/nativescript-community/react/issues",
+  "homepage": "https://github.com/nativescript-community/react",
+  "dependencies": {
+    "react-reconciler": "^0.32.0"
+  },
+  "peerDependencies": {
+    "@nativescript/core": ">=8.6.2",
+    "dominative": "^0.1.2",
+    "react": ">=19.0.0",
+    "undom-ng": "^1.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "nx": {
+    "name": "react"
+  }
+}
